@@ -1,0 +1,8 @@
+import {encodeArguments,decodeValues} from './protocol.js';
+import {refreshRooms} from './rooms.js';
+document.querySelector('#refresh-rooms').addEventListener('click',refreshRooms);
+document.addEventListener('keydown',event=>{if(event.key==='F5'){event.preventDefault();refreshRooms()}});
+refreshRooms();
+const form=document.querySelector('#rpc-form'),argsEl=document.querySelector('#args'),methodEl=document.querySelector('#method'),errorEl=document.querySelector('#form-error'),hexEl=document.querySelector('#hex-output'),decodedEl=document.querySelector('#decoded-output'),nameEl=document.querySelector('#rpc-name'),countEl=document.querySelector('#byte-count');let latest=new Uint8Array();
+function render(){errorEl.textContent='';try{const args=JSON.parse(argsEl.value);latest=encodeArguments(args);const decoded=decodeValues(latest);nameEl.textContent=methodEl.value.trim()||'Unnamed RPC';hexEl.textContent=latest.length?[...latest].map(b=>b.toString(16).padStart(2,'0')).join(' ').toUpperCase():'(empty argument list)';decodedEl.textContent=JSON.stringify(decoded,null,2);countEl.textContent=`${latest.length} ${latest.length===1?'byte':'bytes'}`}catch(e){errorEl.textContent=e.message}}
+form.addEventListener('submit',e=>{e.preventDefault();render()});argsEl.addEventListener('input',render);methodEl.addEventListener('input',render);document.querySelector('#copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText([...latest].map(b=>b.toString(16).padStart(2,'0')).join(' '));e.currentTarget.textContent='Copied!';setTimeout(()=>e.currentTarget.textContent='Copy bytes',1200)}catch{errorEl.textContent='Clipboard access unavailable; select and copy the hex output.'}});render();
