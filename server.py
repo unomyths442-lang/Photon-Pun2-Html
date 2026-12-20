@@ -54,7 +54,7 @@ def fetch_rooms(timeout: float = FETCH_TIMEOUT) -> dict:
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == '/api/health': return self.respond(200, {'ok':True,'appVersion':APP_VERSION,'region':REGION})
+        if self.path in ('/api/health', '/health'): return self.respond(200, {'ok':True,'appVersion':APP_VERSION,'region':REGION})
         if self.path == '/api/rooms':
             try: return self.respond(200, {'rooms':fetch_rooms()})
             except Exception as exc: return self.respond(502, {'error':f'{type(exc).__name__}: {exc}'})
